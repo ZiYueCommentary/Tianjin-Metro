@@ -128,7 +128,7 @@
     "config.tjmetro.debugging": "調試選項",
     "config.tjmetro.disable_dynamic_textures": "禁用動態紋理",
     "config.tjmetro.disable_train_rendering": "禁止列車渲染",
-    "tooltip.tjmetro.experimental": "此設置為實驗性功能。",
+    "tooltip.tjmetro.experimental": "此設定為實驗性功能。",
     "tooltip.tjmetro.station_name": "文字取決於車站",
     "tooltip.tjmetro.custom_content": "支持自定義顯示內容",
     "tooltip.tjmetro.custom_color": "支持自定義顯示顏色",
