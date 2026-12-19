@@ -5,11 +5,25 @@ import org.mtr.mod.block.BlockPSDAPGDoorBase;
 import org.mtr.mod.block.IBlock;
 import ziyue.tjmetro.mod.block.*;
 
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
  * Client-side fixed-rate animation state for Tianjin Metro platform doors.
+ *
+ * <p>The doors are kept in a dense array so that the per-tick update is a
+ * linear, allocation-free array scan instead of three hash map traversals.
+ * {@link #VALUES} is still used to look up the state of a single door while
+ * rendering.</p>
+ *
+ * <p>{@link #tick()} must never iterate a structure that
+ * {@link BlockPSDAPGDoorBase.BlockEntityBase#getDoorValue()} can mutate.
+ * Resolving the door value lazily instantiates the neighbouring chunk's block
+ * entities, which calls {@link #register(BlockEntityExtension)} re-entrantly.
+ * Iterating the dense array by index makes such registration safe: new doors
+ * are appended past the current scan bound and are picked up by the next
+ * tick.</p>
  *
  * @author Codex
  * @since 1.1.2.261117
@@ -21,19 +35,31 @@ public final class DoorAnimationState
      */
     private static final float ANIMATION_TICK_DELTA = 2;
     private static final Map<BlockPSDAPGDoorBase.BlockEntityBase, AnimationValue> VALUES = new IdentityHashMap<>();
+    private static AnimationValue[] ACTIVE = new AnimationValue[64];
+    private static int ACTIVE_COUNT;
 
     private DoorAnimationState() {
     }
 
     public static void register(BlockEntityExtension blockEntity) {
         if (blockEntity instanceof BlockPSDAPGDoorBase.BlockEntityBase door && isTianjinDoor(door)) {
-            VALUES.computeIfAbsent(door, ignored -> new AnimationValue(door.getDoorValue()));
+            if (VALUES.containsKey(door)) return;
+            // Resolve the initial value before touching our own structures:
+            // getDoorValue() may lazily instantiate (and register) other doors.
+            final AnimationValue value = new AnimationValue(door, door.getDoorValue());
+            if (ACTIVE_COUNT == ACTIVE.length) {
+                ACTIVE = Arrays.copyOf(ACTIVE, ACTIVE_COUNT + (ACTIVE_COUNT >> 1) + 1);
+            }
+            VALUES.put(door, value);
+            value.index = ACTIVE_COUNT;
+            ACTIVE[ACTIVE_COUNT++] = value;
         }
     }
 
     public static void unregister(BlockEntityExtension blockEntity) {
         if (blockEntity instanceof BlockPSDAPGDoorBase.BlockEntityBase door) {
-            VALUES.remove(door);
+            final AnimationValue value = VALUES.remove(door);
+            if (value != null) removeActive(value);
         }
     }
 
@@ -45,14 +71,30 @@ public final class DoorAnimationState
     }
 
     public static void tick() {
-        for (final AnimationValue value : VALUES.values()) {
+        // Snapshot the bound: registration may append during the third pass.
+        final AnimationValue[] values = ACTIVE;
+        final int size = ACTIVE_COUNT;
+        for (int i = 0; i < size; i++) {
+            final AnimationValue value = values[i];
             value.previous = value.current;
         }
-        for (final BlockPSDAPGDoorBase.BlockEntityBase door : VALUES.keySet()) {
+        for (int i = 0; i < size; i++) {
+            final BlockPSDAPGDoorBase.BlockEntityBase door = values[i].door;
             if (isAnimationController(door)) door.tick(ANIMATION_TICK_DELTA);
         }
-        for (final Map.Entry<BlockPSDAPGDoorBase.BlockEntityBase, AnimationValue> entry : VALUES.entrySet()) {
-            entry.getValue().current = entry.getKey().getDoorValue();
+        for (int i = 0; i < size; i++) {
+            final AnimationValue value = values[i];
+            value.current = value.door.getDoorValue();
+        }
+    }
+
+    private static void removeActive(AnimationValue value) {
+        final int last = --ACTIVE_COUNT;
+        final AnimationValue moved = ACTIVE[last];
+        ACTIVE[last] = null;
+        if (moved != value) {
+            ACTIVE[value.index] = moved;
+            moved.index = value.index;
         }
     }
 
@@ -76,10 +118,13 @@ public final class DoorAnimationState
 
     private static final class AnimationValue
     {
+        private final BlockPSDAPGDoorBase.BlockEntityBase door;
+        private int index;
         private double previous;
         private double current;
 
-        private AnimationValue(double value) {
+        private AnimationValue(BlockPSDAPGDoorBase.BlockEntityBase door, double value) {
+            this.door = door;
             previous = value;
             current = value;
         }
