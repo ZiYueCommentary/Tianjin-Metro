@@ -139,5 +139,10 @@
     "block.tjmetro.platform_tj_2_indented": "Nástupištní blok (Tianjin)",
     "block.tjmetro.platform_tj_2_slab": "Půlblok z nástupištního bloku (Tianjin)",
     "block.tjmetro.marble_yellow": "Žlutý mramor",
-    "block.tjmetro.marble_yellow_slab": "Půlblok z žlutého mramoru"
+    "block.tjmetro.marble_yellow_slab": "Půlblok z žlutého mramoru",
+    "block.tjmetro.marble_gray_stairs": "Schody ze šedého mramoru",
+    "block.tjmetro.marble_yellow_stairs": "Schody ze žlutého mramoru",
+    "block.tjmetro.ceiling_not_lit": "Strop (není osvětlený)",
+    "block.mtr.ceiling_not_lit": "Strop (není osvětlený)",
+    "block.tjmetro.bench": "Lavička"
 }
