@@ -11,5 +11,21 @@
     "block.tjmetro.railway_sign_tianjin_pole": "Столб Железнодорожного Знака (Тяньцзинь)",
     "block.tjmetro.railway_sign_wall": "Железнодорожный Знак (Стена)",
     "block.tjmetro.railway_sign_wall_big": "Железнодорожный Знак (Стена, Большой)",
-    "block.tjmetro.railway_sign_wall_double": "Железнодорожный Знак (Стена, Двойной)"
+    "block.tjmetro.railway_sign_wall_double": "Железнодорожный Знак (Стена, Двойной)",
+    "modmenu.nameTranslation.tjmetro": "Метро Тяньцзиня",
+    "block.tjmetro.rolling": "Построчный Затвор",
+    "block.tjmetro.roadblock": "Дорожный Блок",
+    "block.tjmetro.roadblock_sign": "Дорожный Блок",
+    "block.tjmetro.platform_tj_1": "Платформа (Тяньцзинь)",
+    "block.tjmetro.platform_tj_1_indented": "Платформа (Тяньцзинь)",
+    "block.tjmetro.platform_tj_1_slab": "Платформа (Тяньцзинь, Плита)",
+    "block.tjmetro.marble_gray": "Серый Мрамор",
+    "block.tjmetro.marble_gray_slab": "Плита из серого мрамора",
+    "block.tjmetro.platform_tj_2": "Платформа (Тяньцзинь)",
+    "block.tjmetro.platform_tj_2_indented": "Платформа (Тяньцзинь)",
+    "block.tjmetro.platform_tj_2_slab": "Платформа (Тяньцзинь, Плита)",
+    "block.tjmetro.marble_yellow": "Желтый Мрамор",
+    "block.tjmetro.marble_yellow_slab": "Плита из желтого мрамора",
+    "block.tjmetro.station_name_wall_legacy": "Название станции (Настенное, Старое)",
+    "block.tjmetro.marble_gray_stairs": "Лестница из Серого Мрамора"
 }
