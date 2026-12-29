@@ -71,10 +71,14 @@ public abstract class WorldChunkMixin implements Chunk
             for (int y = pos.getY(); y <= pos.getY() + radius; y++) {
                 for (int z = pos.getZ() - radius; z <= pos.getZ() + radius; z++) {
                     BlockPos currentPos = new BlockPos(x, y, z);
-                    BlockState blockState = this.getBlockState(currentPos);
+                    // getBlockState on WorldChunk only masks x/z to the local chunk
+                    // coordinates, so positions in neighbouring chunks alias to
+                    // unrelated blocks in this chunk. Use the world accessor so the
+                    // radius scan is correct across chunk borders.
+                    BlockState blockState = this.getWorld().getBlockState(currentPos);
                     if (IBlockExtension.isBlock(new org.mtr.mapping.holder.BlockState(blockState), BlockList.SMOKE_ALARM.get())) {
                         // This is pretty dangerous...
-                        this.setBlockState(currentPos, blockState.with(BlockSmokeAlarm.ACTIVATED.data, true), true);
+                        this.getWorld().setBlockState(currentPos, blockState.with(BlockSmokeAlarm.ACTIVATED.data, true), 3);
                         this.getWorld().updateNeighbor(currentPos.up(2), blockState.getBlock(), currentPos.up());
                     }
                 }

@@ -86,10 +86,13 @@ public abstract class LevelChunkMixin
             for (int y = pos.getY(); y <= pos.getY() + radius; y++) {
                 for (int z = pos.getZ() - radius; z <= pos.getZ() + radius; z++) {
                     BlockPos currentPos = new BlockPos(x, y, z);
-                    BlockState blockState = this.getBlockState(currentPos);
+                    // LevelChunk.getBlockState masks x/z to local chunk coordinates,
+                    // so a scan crossing a chunk border can alias to another block in
+                    // the same chunk. Read and write through the level instead.
+                    BlockState blockState = this.getLevel().getBlockState(currentPos);
                     if (IBlockExtension.isBlock(new org.mtr.mapping.holder.BlockState(blockState), BlockList.SMOKE_ALARM.get())) {
                         // This is pretty dangerous...
-                        this.setBlockState(currentPos, blockState.setValue(BlockSmokeAlarm.ACTIVATED.data, true), true);
+                        this.getLevel().setBlock(currentPos, blockState.setValue(BlockSmokeAlarm.ACTIVATED.data, true), 3);
                         this.getLevel().neighborChanged(currentPos.above(2), blockState.getBlock(), currentPos.below());
                     }
                 }
